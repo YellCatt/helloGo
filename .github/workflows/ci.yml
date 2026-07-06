@@ -1,0 +1,44 @@
+name: Build for MT7620A (mipsle)
+
+on:
+  push:
+    branches: [ main ]
+    tags:
+      - 'v*'
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Go
+      uses: actions/setup-go@v5
+      with:
+        go-version: '1.22'
+
+    - name: Build for MT7620A
+      env:
+        GOOS: linux
+        GOARCH: mipsle
+        GOMIPS: softfloat
+      run: |
+        go build -ldflags="-s -w" -o send_news main.go
+        ls -la send_news
+
+    - name: Upload artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: send_news_mipsle
+        path: send_news
+
+    - name: Upload to Release
+      if: startsWith(github.ref, 'refs/tags/')
+      uses: softprops/action-gh-release@v2
+      with:
+        files: send_news
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
