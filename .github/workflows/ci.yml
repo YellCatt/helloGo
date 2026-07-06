@@ -26,7 +26,7 @@ jobs:
         GOARCH: mipsle
         GOMIPS: softfloat
       run: |
-        go build -ldflags="-s -w" -o send_news main.go
+        go build -ldflags="-s -w" -o send_news hello.go
         ls -la send_news
 
     - name: Upload artifact
